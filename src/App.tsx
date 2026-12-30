@@ -10,6 +10,7 @@ import { questions as initialQuestions } from './data';
 import { Question } from './types';
 import PbqLab from './components/PbqLab';
 import CompTiaFlashcards from './components/CompTiaFlashcards';
+import CheatSheetReference from './components/CheatSheetReference';
 
 const STORAGE_KEY = 'shift_srs_data';
 
@@ -28,7 +29,7 @@ const COMMON_COMMANDS = [
 ];
 
 export default function App() {
-  const [view, setView] = useState<'home' | 'drill' | 'dashboard' | 'mock' | 'braindump' | 'tips' | 'pbqs' | 'flashcards'>('home');
+  const [view, setView] = useState<'home' | 'drill' | 'dashboard' | 'mock' | 'memorySheet' | 'tips' | 'pbqs' | 'flashcards'>('home');
   const [questionsPool, setQuestionsPool] = useState<Question[]>([]);
   const [recentQuestionIds, setRecentQuestionIds] = useState<string[]>([]);
   const [sessionHistory, setSessionHistory] = useState<any[]>([]);
@@ -53,6 +54,7 @@ export default function App() {
   const [braindumpTimer, setBraindumpTimer] = useState(300);
   const [showReference, setShowReference] = useState(false);
   const [isBraindumpActive, setIsBraindumpActive] = useState(false);
+  const [cheatSheetTab, setCheatSheetTab] = useState<'all' | 'ports' | 'osi' | 'subnet'>('all');
 
   // CompTIA Vision State
   const [comptiaVision, setComptiaVision] = useState(false);
@@ -219,7 +221,7 @@ export default function App() {
 
   // Braindump Implementation
   const startBraindump = () => {
-    setView('braindump');
+    setView('memorySheet');
     setBraindumpTimer(300);
     setBraindumpText('');
     setShowReference(false);
@@ -228,7 +230,7 @@ export default function App() {
 
   useEffect(() => {
     let interval: any;
-    if (view === 'braindump' && isBraindumpActive && braindumpTimer > 0) {
+    if (view === 'memorySheet' && isBraindumpActive && braindumpTimer > 0) {
       interval = setInterval(() => {
         setBraindumpTimer(t => {
           if (t <= 1) {
@@ -644,6 +646,48 @@ export default function App() {
 
   const badge = getBadge();
 
+  // Braindump Live Memory Analysis
+  const recallMatches = useMemo(() => {
+    const text = braindumpText.toLowerCase();
+    const list = [
+      { label: "Port 22 (SSH)", terms: ["22", "ssh"] },
+      { label: "Port 23 (Telnet)", terms: ["23", "telnet"] },
+      { label: "Port 25 (SMTP)", terms: ["25", "smtp"] },
+      { label: "Port 53 (DNS)", terms: ["53", "dns"] },
+      { label: "Port 67/68 (DHCP)", terms: ["67", "68", "dhcp"] },
+      { label: "Port 80 (HTTP)", terms: ["80", "http"] },
+      { label: "Port 110 (POP3)", terms: ["110", "pop3", "pop"] },
+      { label: "Port 123 (NTP)", terms: ["123", "ntp"] },
+      { label: "Port 143 (IMAP)", terms: ["143", "imap"] },
+      { label: "Port 161 (SNMP)", terms: ["161", "162", "snmp"] },
+      { label: "Port 389 (LDAP)", terms: ["389", "ldap"] },
+      { label: "Port 443 (HTTPS)", terms: ["443", "https"] },
+      { label: "Port 514 (Syslog)", terms: ["514", "syslog"] },
+      { label: "Port 3389 (RDP)", terms: ["3389", "rdp"] },
+      { label: "L7 Application", terms: ["application", "layer 7", "l7"] },
+      { label: "L6 Presentation", terms: ["presentation", "layer 6", "l6"] },
+      { label: "L5 Session", terms: ["session", "layer 5", "l5"] },
+      { label: "L4 Transport", terms: ["transport", "layer 4", "l4"] },
+      { label: "L3 Network", terms: ["network", "layer 3", "l3"] },
+      { label: "L2 Data Link", terms: ["data link", "layer 2", "l2", "datalink"] },
+      { label: "L1 Physical", terms: ["physical", "layer 1", "l1"] },
+    ];
+
+    return list.map(item => {
+      const matched = item.terms.some(t => text.includes(t));
+      return { ...item, matched };
+    });
+  }, [braindumpText]);
+
+  const recallScore = useMemo(() => {
+    const matchedCount = recallMatches.filter(m => m.matched).length;
+    return {
+      matched: matchedCount,
+      total: recallMatches.length,
+      percentage: Math.round((matchedCount / recallMatches.length) * 100),
+    };
+  }, [recallMatches]);
+
   return (
     <div className={`h-[100dvh] font-sans text-gray-900 flex flex-col items-center p-3.5 sm:p-6 pt-2 sm:pt-6 pb-2.5 sm:pb-6 selection:bg-blue-100 overflow-hidden transition-colors duration-1000 ${
       quarantine ? 'bg-amber-50' : 'bg-[#F9F9FB]'
@@ -686,7 +730,9 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {!currentQuestion ? (
+      {view === 'flashcards' ? (
+        <CompTiaFlashcards onBack={() => setView('home')} onAddXp={handleAddXp} />
+      ) : !currentQuestion ? (
         <div className="flex-1 flex items-center justify-center">
            <motion.div 
             animate={{ scale: [1, 1.1, 1] }}
@@ -742,7 +788,7 @@ export default function App() {
       </header>
 
       {/* Main Gameplay Area */}
-      <main className={`flex-1 w-full max-w-md flex flex-col relative perspective-2000 min-h-0 ${(view === 'home' || view === 'dashboard' || view === 'tips') ? 'items-stretch justify-start' : 'items-center justify-center'}`}>
+      <main className={`flex-1 w-full max-w-md flex flex-col relative perspective-2000 min-h-0 ${(view === 'home' || view === 'dashboard' || view === 'tips' || view === 'pbqs') ? 'items-stretch justify-start' : 'items-center justify-center'}`}>
         {view === 'home' ? (
           <motion.div 
             initial={{ opacity: 0, y: 10 }}
@@ -829,7 +875,7 @@ export default function App() {
                   className="group py-4 px-6 bg-white border border-gray-100 rounded-2xl font-display font-black text-xs flex items-center justify-center gap-3 hover:bg-gray-50 transition-all active:scale-95 shadow-sm"
                 >
                   <Terminal size={16} className="text-gray-400 group-hover:text-blue-500 transition-colors" />
-                  Braindump
+                  Memory Sheet
                 </button>
                 <button 
                   onClick={() => isAudioActive ? stopAudioMode() : startAudioMode()}
@@ -876,34 +922,42 @@ export default function App() {
               </button>
             </div>
           </motion.div>
-        ) : view === 'braindump' ? (
+        ) : view === 'memorySheet' ? (
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="fixed inset-0 bg-white z-[200] flex flex-col p-8"
+            className="fixed inset-0 bg-[#020617] z-[200] flex flex-col p-4 sm:p-8 text-[#F8FAFC]"
           >
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            {/* Header section matching the CheatSheet reference theme */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 sm:mb-8 shrink-0 pb-4 border-b border-slate-800/80">
               <div className="flex items-center gap-x-3">
-                <Terminal size={24} className="text-gray-400 shrink-0" />
-                <h2 className="text-xl font-black uppercase tracking-tighter">Braindump Canvas</h2>
+                <Terminal size={24} className="text-indigo-400 shrink-0" />
+                <div>
+                  <h2 className="text-xl font-black uppercase tracking-tight text-white font-display">Memory Sheet</h2>
+                  <p className="text-[11px] text-slate-400 font-sans">Practice your 5-minute pre-test memory dump in a secure exam simulator</p>
+                </div>
               </div>
+              
               <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
                 <button 
                   onClick={() => setShowReference(!showReference)}
-                  className="px-4 py-2.5 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors font-black text-xs uppercase tracking-wider"
+                  className="px-4 py-2.5 rounded-xl bg-blue-600/10 text-blue-400 border border-blue-500/20 hover:bg-blue-600/20 transition-all font-bold text-xs uppercase tracking-wider"
                 >
                   {showReference ? 'Hide Cheat Sheet' : 'Show Cheat Sheet'}
                 </button>
-                <div className="flex items-center gap-x-3">
-                  <div className={`text-xl font-mono font-black ${braindumpTimer < 60 ? 'text-red-500 animate-pulse' : 'text-gray-900'}`}>
-                    {formatTime(braindumpTimer)}
+                <div className="flex items-center gap-x-3 font-sans">
+                  <div className="flex items-center gap-2 bg-slate-900 px-4 py-2 rounded-xl border border-slate-800">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Timer</span>
+                    <span className={`text-base font-mono font-black ${braindumpTimer < 60 ? 'text-rose-500 animate-pulse' : 'text-emerald-400'}`}>
+                      {formatTime(braindumpTimer)}
+                    </span>
                   </div>
                   <button 
                     onClick={() => {
                       setIsBraindumpActive(false);
                       setView('home');
                     }}
-                    className="px-4 py-2 rounded-xl bg-gray-100 text-gray-500 font-bold text-sm hover:bg-gray-200 transition-colors"
+                    className="px-4 py-2.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-800 font-bold text-xs uppercase tracking-wider hover:bg-slate-800 hover:text-white transition-all"
                   >
                     Back
                   </button>
@@ -911,60 +965,111 @@ export default function App() {
               </div>
             </div>
             
-            <div className="flex-1 relative">
-              <textarea 
-                readOnly={!isBraindumpActive}
-                value={braindumpText}
-                onChange={(e) => setBraindumpText(e.target.value)}
-                placeholder="Type your Subnetting charts, OSI model, and port numbers here..."
-                className={`w-full h-full bg-gray-50 rounded-[3rem] p-10 font-mono text-lg border-none focus:ring-0 resize-none ${!isBraindumpActive ? 'opacity-50 cursor-not-allowed' : ''}`}
-              />
-              {!isBraindumpActive && (
-                <div className="absolute inset-x-0 bottom-10 flex justify-center gap-4">
-                  <button 
-                    onClick={() => setShowReference(!showReference)}
-                    className="px-8 py-4 bg-blue-600 text-white rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-blue-200"
-                  >
-                    {showReference ? 'Hide Reference' : 'Show Reference Cheat Sheet'}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <AnimatePresence>
-              {showReference && (
-                <motion.div 
-                  initial={{ y: 100, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: 100, opacity: 0 }}
-                  className="mt-8 bg-gray-900 text-green-400 p-8 rounded-[3rem] font-mono text-xs overflow-y-auto max-h-[300px]"
-                >
-                  <h3 className="text-white font-black uppercase mb-4 text-center">N10-009 Cheat Sheet Reference</h3>
-                  <div className="grid grid-cols-2 gap-8">
-                    <div>
-                      <p className="text-white font-bold mb-2">OSI MODEL</p>
-                      <p>7. Application (Data)</p>
-                      <p>6. Presentation (Data)</p>
-                      <p>5. Session (Data)</p>
-                      <p>4. Transport (Segments)</p>
-                      <p>3. Network (Packets)</p>
-                      <p>2. Data Link (Frames)</p>
-                      <p>1. Physical (Bits)</p>
-                    </div>
-                    <div>
-                      <p className="text-white font-bold mb-2">SUBNETTING / CIDR</p>
-                      <p>/24 - 255.255.255.0 (254 hosts)</p>
-                      <p>/25 - 128 (126 hosts)</p>
-                      <p>/26 - 192 (62 hosts)</p>
-                      <p>/27 - 224 (30 hosts)</p>
-                      <p>/28 - 240 (14 hosts)</p>
-                      <p>/29 - 248 (6 hosts)</p>
-                      <p>/30 - 252 (2 hosts)</p>
+            <div className="flex-1 flex flex-col lg:flex-row min-h-0 gap-6 relative">
+              {/* Whiteboard Container */}
+              <div className={`flex-1 flex flex-col min-h-0 relative min-w-0 w-full ${showReference ? 'lg:max-w-[50%]' : ''}`}>
+                <textarea 
+                  readOnly={!isBraindumpActive}
+                  value={braindumpText}
+                  onChange={(e) => setBraindumpText(e.target.value)}
+                  placeholder="Start typing your ports, subnets, OSI mnemonic, syslog rules, or custom charts here..."
+                  className={`w-full h-full bg-[#0F172A] text-slate-100 placeholder-slate-500 rounded-3xl p-6 sm:p-8 font-mono text-sm sm:text-base border border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 resize-none leading-relaxed transition-all ${!isBraindumpActive ? 'opacity-80 cursor-not-allowed' : ''}`}
+                />
+                
+                {!isBraindumpActive && (
+                  <div className="absolute inset-0 bg-[#020617]/95 rounded-3xl backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center border border-slate-800/80 z-10">
+                    <Terminal size={48} className="text-indigo-400 mb-4 animate-pulse" />
+                    <h3 className="text-xl font-bold text-white mb-2 font-display">Dumping Challenge Over!</h3>
+                    <p className="text-slate-400 text-sm max-w-md mb-6 leading-relaxed font-sans">
+                      Before starting a CompTIA exam, dumping your critical ports and mnemonics onto the whiteboard is the ultimate legal cheat code.
+                    </p>
+                    <div className="flex flex-wrap gap-3 justify-center">
+                      <button 
+                        onClick={() => {
+                          setBraindumpText('');
+                          setBraindumpTimer(300);
+                          setIsBraindumpActive(true);
+                        }}
+                        className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-slate-950 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-emerald-500/10 active:scale-95 font-sans"
+                      >
+                        Reset & Restart Challenge
+                      </button>
+                      <button 
+                        onClick={() => setShowReference(true)}
+                        className="px-6 py-3 bg-slate-900 border border-slate-800 hover:bg-slate-800 text-white rounded-xl font-black text-xs uppercase tracking-wider transition-all font-sans"
+                      >
+                        Browse Cheat Sheet
+                      </button>
                     </div>
                   </div>
-                </motion.div>
+                )}
+              </div>
+
+              {/* Live Target Memory Panel when Reference Drawer is Closed */}
+              {!showReference && (
+                <div className="hidden lg:flex lg:w-[350px] shrink-0 bg-[#0F172A] border border-slate-800 rounded-3xl p-5 flex-col min-h-0 text-slate-300">
+                  <div className="flex justify-between items-center mb-3 shrink-0">
+                    <div>
+                      <p className="text-white font-bold text-xs uppercase tracking-wider">Live Recall Scan</p>
+                      <p className="text-[10px] text-slate-400 font-sans">Active keywords matched in dump</p>
+                    </div>
+                    <div className="bg-emerald-500/10 text-emerald-400 text-xs px-2.5 py-1 rounded-full font-bold border border-emerald-500/20 font-mono">
+                      {recallScore.percentage}%
+                    </div>
+                  </div>
+
+                  {/* Progress bar */}
+                  <div className="w-full bg-slate-950 h-2 rounded-full mb-4 overflow-hidden border border-slate-800">
+                    <div 
+                      className="bg-emerald-400 h-full transition-all duration-300 shadow-[0_0_8px_rgba(52,211,153,0.5)]"
+                      style={{ width: `${recallScore.percentage}%` }}
+                    />
+                  </div>
+
+                  {/* Scrollable checklist of items */}
+                  <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1">
+                    {recallMatches.map((item, index) => (
+                      <div 
+                        key={index}
+                        className={`flex items-center justify-between p-2.5 rounded-xl border transition-all text-xs font-mono ${
+                          item.matched 
+                            ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.03)] font-bold' 
+                            : 'bg-slate-950/45 border-slate-800/40 text-slate-500'
+                        }`}
+                      >
+                        <span className="truncate">{item.label}</span>
+                        {item.matched ? (
+                          <span className="flex h-2 w-2 relative">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                          </span>
+                        ) : (
+                          <span className="h-1.5 w-1.5 rounded-full bg-slate-800" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-slate-800/85 text-[11px] text-slate-400 font-sans tracking-wide shrink-0 leading-relaxed">
+                    Type ports (e.g. <span className="font-mono text-emerald-400">80</span>, <span className="font-mono text-emerald-400">443</span>), service acronyms (<span className="font-mono text-emerald-400">DHCP</span>), or layers (<span className="font-mono text-emerald-400">Physical</span>) to auto-trigger matches.
+                  </div>
+                </div>
               )}
-            </AnimatePresence>
+
+              {/* Slide-in reference drawer */}
+              <AnimatePresence>
+                {showReference && (
+                  <motion.div 
+                    initial={{ y: 50, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: 50, opacity: 0 }}
+                    className="absolute inset-0 z-50 lg:static lg:flex-1 lg:max-w-[50%] flex flex-col min-h-0"
+                  >
+                    <CheatSheetReference onClose={() => setShowReference(false)} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </motion.div>
         ) : view === 'tips' ? (
           <motion.div 
@@ -997,8 +1102,8 @@ export default function App() {
                 },
                 {
                   id: 2,
-                  title: 'The 5-Minute Braindump',
-                  subtitle: 'The Legal Cheat Code',
+                  title: 'The 5-Minute Memory Sheet',
+                  subtitle: 'Write It Down First',
                   desc: 'Before the timer starts, use your whiteboard. Do not start the test until you have written down your subnetting charts and OSI layers.',
                   rule: 'At minute 85, when your brain is fried, you won’t be able to do binary math. Just look at your whiteboard.',
                   icon: <Terminal className="text-purple-500" />
@@ -1089,8 +1194,6 @@ export default function App() {
           </motion.div>
         ) : view === 'pbqs' ? (
           <PbqLab onBack={() => setView('home')} onAddXp={handleAddXp} />
-        ) : view === 'flashcards' ? (
-          <CompTiaFlashcards onBack={() => setView('home')} onAddXp={handleAddXp} />
         ) : (view === 'drill' || view === 'mock') ? (
           <>
             <AnimatePresence mode="wait">

@@ -176,7 +176,7 @@ const FLASHCARDS_DB: Flashcard[] = [
   {
     id: 't2-d-1', topicId: 2, topicName: 'Syslog Severity Levels (0-7)', deckType: 'D', deckTypeName: 'Mnemonic Aid', cardNum: 1,
     front: "Mnemonic to master Syslog severity levels 0 to 7 in sequential order.",
-    back: "Classic mnemonic:\n'Every Awful Cat Error Will Not Ignore Dead-fish'\n0: Emergency (**E**very)\n1: Alert (**A**wful)\n2: Critical (**C**at)\n3: Error (**E**rror)\n4: Warning (**W**ill)\n5: Notice (**N**ot)\n6: Info (**I**gnore)\n7: Debug (**D**ead-fish)",
+    back: "Cisco Mnemonic:\n'Every Awesome Cisco Engineer Will Need Ice Cream Daily'\n0: Emergency (**E**very)\n1: Alert (**A**wesome)\n2: Critical (**C**isco)\n3: Error (**E**ngineer)\n4: Warning (**W**ill)\n5: Notice (**N**eed)\n6: Info (**I**ce Cream)\n7: Debug (**D**aily)\n\nClassic Mnemonic:\n'Every Awful Cat Error Will Not Ignore Dead-fish'",
     objective: "CompTIA Objective 3.3", difficulty: "Easy"
   },
 
@@ -480,16 +480,16 @@ const REFERENCE_TABLES: Record<number, { headers: string[]; rows: string[][] }> 
     ]
   },
   2: {
-    headers: ['Syslog Code', 'Severity Name', 'Operational Context', 'Mnemonic Hook'],
+    headers: ['Syslog Code', 'Severity Name', 'Operational Context', 'Mnemonic Hook (Cisco / Classic)'],
     rows: [
-      ['0', 'Emergency', 'Entire system failed / completely dead', 'Every (Emergency)'],
-      ['1', 'Alert', 'Action is needed immediately, localized failure', 'Awful (Alert)'],
-      ['2', 'Critical', 'Critical boundaries breached (hardware/RAM)', 'Cat (Critical)'],
-      ['3', 'Error', 'Error conditions limiting minor processes', 'Error (Error)'],
-      ['4', 'Warning', 'Warnings indicating failures if unchecked', 'Will (Warning)'],
-      ['5', 'Notice', 'Normal but significant state changes (link toggles)', 'Not (Notice)'],
-      ['6', 'Informational', 'Normal client activities, informational outputs', 'Ignore (Info)'],
-      ['7', 'Debug', 'Detailed diagnostic output stream (CPU heavy)', 'Dead-fish (Debug)']
+      ['0', 'Emergency', 'Entire system failed / completely dead', 'Every / Every'],
+      ['1', 'Alert', 'Action is needed immediately, localized failure', 'Awesome / Awful'],
+      ['2', 'Critical', 'Critical boundaries breached (hardware/RAM)', 'Cisco / Cat'],
+      ['3', 'Error', 'Error conditions limiting minor processes', 'Engineer / Error'],
+      ['4', 'Warning', 'Warnings indicating failures if unchecked', 'Will / Will'],
+      ['5', 'Notice', 'Normal but significant state changes (link toggles)', 'Need / Not'],
+      ['6', 'Informational', 'Normal client activities, informational outputs', 'Ice Cream / Ignore'],
+      ['7', 'Debug', 'Detailed diagnostic output stream (CPU heavy)', 'Daily / Dead-fish']
     ]
   },
   3: {
@@ -678,22 +678,22 @@ export default function CompTiaFlashcards({ onBack, onAddXp }: CompTiaFlashcards
   }, [selectedTopic]);
 
   return (
-    <div id="flashcards-section-root" className="fixed inset-0 bg-slate-50 z-[150] flex flex-col overflow-y-auto text-slate-800">
+    <div id="flashcards-section-root" className="fixed inset-0 bg-slate-50 z-[150] flex flex-col overflow-hidden text-slate-800">
       
       {/* Top Header Controls with back button and overall analytics */}
-      <div className="bg-white border-b border-gray-100 py-4 px-6 flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 z-[10]">
-        <div className="flex items-center gap-x-4">
+      <div className="bg-white border-b border-gray-100 py-4 px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 z-[10]">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <button 
             id="flashcards-back-btn"
             onClick={onBack}
-            className="flex items-center gap-x-2 px-3 py-2 text-xs font-black uppercase tracking-wider text-slate-500 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition-colors rounded-xl min-h-[44px]"
+            className="flex items-center justify-center gap-x-2 px-3 py-2 text-[10px] sm:text-xs font-black uppercase tracking-wider text-slate-500 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition-colors rounded-xl min-h-[40px] sm:min-h-[44px] shrink-0 self-start sm:self-auto"
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={16} className="shrink-0" />
             <span>Return Dashboard</span>
           </button>
           <div>
-            <h1 className="text-xl font-black text-slate-900 uppercase tracking-tighter">CompTIA Precision Flashcards</h1>
-            <p className="text-[10px] font-bold text-blue-600 uppercase tracking-[0.15em]">CompTIA Network+ N10-009 Weaknesses Tackler</p>
+            <h1 className="text-base sm:text-lg md:text-xl font-black text-slate-900 uppercase tracking-tighter leading-tight">CompTIA Precision Flashcards</h1>
+            <p className="text-[9px] sm:text-[10px] font-bold text-blue-600 uppercase tracking-[0.15em]">CompTIA Network+ N10-009 Weaknesses Tackler</p>
           </div>
         </div>
 
@@ -894,9 +894,9 @@ export default function CompTiaFlashcards({ onBack, onAddXp }: CompTiaFlashcards
               <div 
                 id="interactive-flashcard-box"
                 onClick={() => setIsFlipped(prev => !prev)}
-                className="perspective-1000 w-full min-h-[280px] sm:min-h-[320px] cursor-pointer"
+                className="perspective-1000 w-full h-[300px] sm:h-[340px] cursor-pointer relative"
               >
-                <div className={`relative w-full h-full duration-500 transform-style-3d ${isFlipped ? 'rotate-y-180' : ''}`}>
+                <div className={`relative w-full h-full duration-500 transform-style-3d transition-transform ${isFlipped ? 'rotate-y-180' : ''}`}>
                   
                   {/* Front Face of the Card */}
                   <div className={`absolute inset-0 backface-hidden w-full h-full bg-white border border-slate-200 rounded-[2.5rem] p-6 sm:p-8 flex flex-col justify-between shadow-md transition-all ${

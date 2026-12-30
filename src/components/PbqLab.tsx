@@ -335,23 +335,24 @@ export default function PbqLab({ onBack, onAddXp }: PbqLabProps) {
   };
 
   return (
-    <div className="w-full text-left" id="pbq-lab-container">
-      {activePbq === null ? (
-        <div className="space-y-6">
-          <div className="flex justify-between items-center bg-white p-6 sm:p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
-            <div>
-              <h2 className="text-2xl font-display font-black tracking-tight text-gray-900 leading-tight">PBQ Lab Simulator</h2>
-              <p className="text-xs text-gray-400 font-medium tracking-wide mt-1 uppercase">comptia performance testing suite • n10-009</p>
+    <div className="fixed inset-0 bg-[#F9F9FB] z-[140] flex flex-col overflow-hidden text-slate-900 selection:bg-blue-100" id="pbq-lab-container">
+      <div className="flex-1 w-full max-w-xl mx-auto px-4 py-4 sm:py-6 flex flex-col min-h-0 overflow-hidden relative">
+        {activePbq === null ? (
+          <div className="flex-col flex flex-1 min-h-0 overflow-hidden space-y-6 w-full h-full">
+            <div className="flex justify-between items-center bg-white p-6 sm:p-8 rounded-[2.5rem] border border-gray-100 shadow-sm shrink-0">
+              <div>
+                <h2 className="text-2xl font-display font-black tracking-tight text-gray-900 leading-tight">PBQ Lab Simulator</h2>
+                <p className="text-xs text-gray-400 font-medium tracking-wide mt-1 uppercase">performance-based practice • n10-009</p>
+              </div>
+              <button 
+                onClick={onBack}
+                className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-100 transition-all hover:text-gray-900"
+              >
+                Exit Lab
+              </button>
             </div>
-            <button 
-              onClick={onBack}
-              className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-100 transition-all hover:text-gray-900"
-            >
-              Exit Lab
-            </button>
-          </div>
 
-          <div className="grid grid-cols-1 gap-3 max-h-[500px] overflow-y-auto custom-scrollbar pr-1">
+            <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 pb-6 space-y-3">
             {pbqList.map((p) => {
               const state = pbqStates[p.id];
               return (
@@ -394,7 +395,7 @@ export default function PbqLab({ onBack, onAddXp }: PbqLabProps) {
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl p-6 sm:p-8 space-y-6">
+        <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl p-5 sm:p-6 flex flex-col flex-1 min-h-0 overflow-hidden w-full h-full max-h-full">
           {/* Header */}
           <div className="flex justify-between items-center border-b border-gray-50 pb-5">
             <div className="space-y-1">
@@ -422,21 +423,23 @@ export default function PbqLab({ onBack, onAddXp }: PbqLabProps) {
             </div>
           </div>
 
-          {/* Feedback message */}
-          {pbqStates[activePbq].feedback === 'correct' ? (
-            <div className="p-4 bg-emerald-50 border border-emerald-100 text-emerald-800 rounded-2xl flex items-start gap-3">
-              <CheckCircle2 size={18} className="text-emerald-600 shrink-0 mt-0.5" />
-              <div className="text-xs space-y-1">
-                <p className="font-bold">Correct! Configuration compiled successfully.</p>
-                <p className="opacity-80">You received +500 XP! This Performance-Based Challenge is completed.</p>
+          {/* Scrollable Content Container */}
+          <div className="flex-1 overflow-y-auto pr-1 mt-6 space-y-6 custom-scrollbar pb-2">
+            {/* Feedback message */}
+            {pbqStates[activePbq].feedback === 'correct' ? (
+              <div className="p-4 bg-emerald-50 border border-emerald-100 text-emerald-800 rounded-2xl flex items-start gap-3">
+                <CheckCircle2 size={18} className="text-emerald-600 shrink-0 mt-0.5" />
+                <div className="text-xs space-y-1">
+                  <p className="font-bold">Correct! Configuration compiled successfully.</p>
+                  <p className="opacity-80">You received +500 XP! This Performance-Based Challenge is completed.</p>
+                </div>
               </div>
-            </div>
-          ) : pbqStates[activePbq].feedback ? (
-            <div className="p-4 bg-red-50 border border-red-100 text-red-800 rounded-2xl flex items-start gap-3">
-              <AlertCircle size={18} className="text-red-600 shrink-0 mt-0.5" />
-              <p className="text-xs font-bold leading-relaxed">{pbqStates[activePbq].feedback}</p>
-            </div>
-          ) : null}
+            ) : pbqStates[activePbq].feedback ? (
+              <div className="p-4 bg-red-50 border border-red-100 text-red-800 rounded-2xl flex items-start gap-3">
+                <AlertCircle size={18} className="text-red-600 shrink-0 mt-0.5" />
+                <p className="text-xs font-bold leading-relaxed">{pbqStates[activePbq].feedback}</p>
+              </div>
+            ) : null}
 
           {/* Dynamic Content Frame */}
           <div className="min-h-[220px]">
@@ -1040,7 +1043,7 @@ Pair 7-8: OK`}
           {pbqStates[activePbq].solved && (
             <div className="border-t border-gray-50 pt-5 space-y-2">
               <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">
-                Official Exam Explanation
+                Answer Explanation
               </span>
               <p className="text-xs text-gray-600 leading-relaxed font-sans font-medium">
                 {activePbq === 1 && "Physical layer deals with physical connections (cable unplugged). Data Link layer handles hardware framing and link verification (CRC errors). Network layer handles packet routes and IP addresses (default gateway routing errors). Transport layer routes segments via port definitions (firewall rules targeting port 443). Application layer handles final user presentation formats (HTTP 404 URL errors). Objective 1.1."}
@@ -1056,8 +1059,10 @@ Pair 7-8: OK`}
               </p>
             </div>
           )}
+          </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
