@@ -981,7 +981,7 @@ export default function App() {
                     <Terminal size={48} className="text-indigo-400 mb-4 animate-pulse" />
                     <h3 className="text-xl font-bold text-white mb-2 font-display">Dumping Challenge Over!</h3>
                     <p className="text-slate-400 text-sm max-w-md mb-6 leading-relaxed font-sans">
-                      Before starting a CompTIA exam, dumping your critical ports and mnemonics onto the whiteboard is the ultimate legal cheat code.
+                      Before starting a CompTIA exam, write your key ports and mnemonics on the whiteboard first.
                     </p>
                     <div className="flex flex-wrap gap-3 justify-center">
                       <button 
